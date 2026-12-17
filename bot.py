@@ -15,12 +15,17 @@ import texts
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("blocks-bot")
 
+# Defaults are the Blocks Warzone server. An environment variable overrides them.
+DEFAULT_GUILD_ID = "1581516245419819138"
+DEFAULT_WELCOME_CHANNEL_ID = "1581521299274997900"
+DEFAULT_SELF_ROLES = "1581520820486938737:Player,1581520791588053012:Tester"
+
 TOKEN = os.environ.get("DISCORD_TOKEN", "").strip()
-GUILD_ID = os.environ.get("GUILD_ID", "").strip()
-WELCOME_CHANNEL_ID = os.environ.get("WELCOME_CHANNEL_ID", "").strip()
+GUILD_ID = (os.environ.get("GUILD_ID") or DEFAULT_GUILD_ID).strip()
+WELCOME_CHANNEL_ID = (os.environ.get("WELCOME_CHANNEL_ID") or DEFAULT_WELCOME_CHANNEL_ID).strip()
 SELF_ROLES = [
     part.split(":", 1)
-    for part in os.environ.get("SELF_ROLES", "").split(",")
+    for part in (os.environ.get("SELF_ROLES") or DEFAULT_SELF_ROLES).split(",")
     if ":" in part
 ]
 SELF_ROLES = [(rid.strip(), label.strip()) for rid, label in SELF_ROLES]
