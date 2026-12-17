@@ -1,31 +1,42 @@
 # Blocks Bot
 
-Discord bot for the Blocks Warzone server: welcome messages, a few auto-replies, and member utilities.
+Discord bot for the **Blocks Warzone** server: welcome messages, a few auto-replies, and member utilities.
 
 ## What it does
 
-- **Welcome on join** — posts an embed in the welcome channel (`WELCOME_CHANNEL_ID`, or a channel named `welcome` / `ترحيب` / `الترحيب`, or the server's system channel).
+- **Welcome on join** — posts an embed in `WELCOME_CHANNEL_ID`, or a channel named `welcome` / `ترحيب`, or the server's system channel.
 - **Auto-replies** — one reply per keyword per channel every 30 seconds: `السلام عليكم`, `صباح الخير`, `مساء الخير`, `قوانين` / `rules`, `مساعدة` / `help`.
 - **Slash commands** — `/help`, `/serverinfo`, `/members`, `/userinfo`, `/roles` (self-assign menu), `/role`, `/ping`.
 
-All Arabic text lives in `src/copy.js`. Change a line there and redeploy; no other file needs touching.
+All user-facing text lives in `texts.py`. Change a line there and redeploy; nothing else needs touching.
 
-## Setup
+## Files
 
-1. Copy `.env.example` to `.env` (or set the same variables in your host's dashboard).
-2. `DISCORD_TOKEN` is required. `GUILD_ID` makes slash commands appear instantly on that server.
-3. `SELF_ROLES` is a comma-separated list of `roleId:label` pairs, e.g. `123456789012345678:Player,234567890123456789:Builder`. Only these roles can be taken with `/roles` or `/role`, so nobody can hand themselves an admin role.
-4. `PORT` is optional; when set, the bot answers `200` on `/` so a web host keeps it alive.
+| File | Purpose |
+| --- | --- |
+| `bot.py` | The bot: events, commands, health endpoint. Main entry. |
+| `texts.py` | Every user-facing line, Arabic and English. |
+| `discloud.config` | Discloud app definition: bot, `bot.py`, 100 MB RAM. |
+| `requirements.txt` | `discord.py` only. |
+
+## Configuration
+
+Set these as environment variables on the host (never in the repo):
+
+- `DISCORD_TOKEN` — required.
+- `GUILD_ID` — the server id; makes slash commands appear immediately.
+- `WELCOME_CHANNEL_ID` — where welcomes are posted.
+- `SELF_ROLES` — `roleId:label` pairs; only these can be taken with `/roles` or `/role`, so nobody can grant themselves an admin role.
+
+## Running locally
 
 ```bash
-npm install
-npm start
+pip install -r requirements.txt
+DISCORD_TOKEN=... python3 bot.py
 ```
 
-## Permissions the bot needs
+## Deployment
 
-View Channels, Send Messages, Embed Links, Read Message History, Add Reactions, Use Application Commands, and Manage Roles only if you use self-assignable roles (the bot's own role must sit above the roles it hands out).
+Runs on Discloud as a bot application, deployed from this repository through Discloud's GitHub integration. Discloud reads `discloud.config` at the repo root, installs `requirements.txt`, and starts `bot.py`. Memory use measured at about 42 MB against the free plan's 100 MB.
 
-## Hosting note
-
-On a host that spins down idle web services (Render's free plan, for example), keep the service awake with a scheduled ping such as `.github/workflows/keepalive.yml`.
+The bot needs these server permissions: View Channels, Send Messages, Embed Links, Read Message History, Add Reactions, Use Application Commands, and Manage Roles only if self-assignable roles are used (its own role must sit above the roles it hands out).
